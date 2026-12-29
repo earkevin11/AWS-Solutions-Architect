@@ -14,13 +14,15 @@ EC2 provides flexible compute capacity without purchasing and maintaining physic
 - Host batch jobs, development environments, and custom software.
 - Scale fleets of instances to meet changing demand.
 - Attach persistent block storage using Amazon EBS.
+- Launch consistent, preconfigured instances from Amazon Machine Images.
 
 ## Key takeaways
 
 - An EC2 instance runs in one Availability Zone.
 - Instance type determines the available compute, memory, storage, and network characteristics.
-- EBS volumes are block storage resources attached to instances; EBS snapshots provide point-in-time backups.
-- For EBS snapshot copying, recovery, and deletion protection, see [EBS snapshots and the Snapshot Recycle Bin](ebs-snapshots.md).
+- [Amazon EBS](ebs/README.md) provides persistent block storage for EC2 instances.
+- [Amazon Machine Images](ami/README.md) define the software configuration used to launch instances.
+- [EBS snapshots](ebs-snapshots.md) provide point-in-time backups, cross-Region copy options, and deletion protection through the Snapshot Recycle Bin.
 
 ## Further reading
 
