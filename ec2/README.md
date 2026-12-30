@@ -15,6 +15,17 @@ EC2 provides flexible compute capacity without purchasing and maintaining physic
 - Scale fleets of instances to meet changing demand.
 - Attach persistent block storage using Amazon EBS.
 
+## Amazon EBS as an external hard drive
+
+An Amazon EBS volume acts much like an external hard drive in the cloud: specifically, it is a raw, unformatted block storage device that you can attach to and detach from an EC2 virtual machine.
+
+How it is similar to an external hard drive:
+
+- **Independent lifecycle:** Just like unplugging a USB drive from a broken laptop keeps the files safe, data on an EBS volume persists even if the attached EC2 instance stops, restarts, or suffers a hardware failure.
+- **Portable between servers:** You can detach an EBS volume from one EC2 instance and attach it to another instance in the same Availability Zone to move data or recover files.
+- **One-to-one connection:** By default, an EBS volume attaches to a single EC2 instance at a time, much like a physical external drive plugs into one computer. AWS also offers a specialized Multi-Attach feature for certain SSD volume types.
+- **Requires formatting:** Brand-new data volumes arrive as raw block devices that you must format with a file system, such as ext4 or NTFS, and mount before storing files.
+
 ## Key takeaways
 
 - An EC2 instance runs in one Availability Zone.
