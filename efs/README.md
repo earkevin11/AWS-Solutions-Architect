@@ -28,6 +28,40 @@ It is designed for workloads that need concurrent access, consistent shared stat
 - Containers in ECS or EKS use an EFS access point to read and write application data while maintaining access isolation.
 - A university or research organization uses EFS to provide shared datasets to a group of EC2-based analysis servers.
 
+## How to picture it
+
+If you know Windows file sharing, think of EFS as a managed shared network drive for Linux servers:
+
+```mermaid
+flowchart LR
+    subgraph VPC["Your AWS VPC"]
+        subgraph AZA["Availability Zone A"]
+            AppA["EC2 app server"]
+            MTA["EFS mount target"]
+            AppA -->|"NFS over TCP 2049"| MTA
+        end
+        subgraph AZB["Availability Zone B"]
+            AppB["EC2 app server"]
+            MTB["EFS mount target"]
+            AppB -->|"NFS over TCP 2049"| MTB
+        end
+    end
+    EFS[("Regional EFS file system<br/>shared folders and files")]
+    MTA --- EFS
+    MTB --- EFS
+```
+
+Both servers mount the same EFS file system, so a file created or changed by one can be accessed by the other. EFS mount targets are the network entry points in your VPC; security groups control which clients can connect. The file system is regional, while mount targets are placed in the Availability Zones where clients run.
+
+| Windows file-sharing idea | EFS equivalent |
+| --- | --- |
+| Shared folder on a file server | EFS file system and its directories |
+| PCs opening the same shared files | EC2 instances or containers mounting EFS |
+| Network path to the file server | NFS connection to an EFS mount target |
+| Share/network access rules | VPC routing and security groups, usually allowing NFS on TCP 2049 |
+
+The main difference is that EFS is a managed AWS service, not a Windows server or SMB share. Linux clients typically mount it as a directory using NFS. Clients must have network connectivity to the mount target, and file permissions still control what they can read or change. It is not automatically reachable from every machine on the internet or from a home network.
+
 Example mount flow:
 
 1. Create an EFS file system in a Region.
