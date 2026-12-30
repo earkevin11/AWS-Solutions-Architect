@@ -12,6 +12,19 @@ EFS provides a shared file repository that does not require applications to copy
 
 It is designed for workloads that need concurrent access, consistent shared state, and a POSIX-style filesystem.
 
+## When EFS is a good fit
+
+Choose EFS when your application needs a shared folder that multiple Linux-based servers or containers can use at the same time, especially when those clients run in different Availability Zones or scale up and down. It is a good fit when the application expects ordinary files and directories, needs shared updates to be visible to other clients, and you want storage capacity to grow without sizing a disk in advance.
+
+For example, use EFS for user-uploaded files shared by a fleet of web servers, shared application content, or a common dataset used by several compute nodes. A useful question is: **Do multiple Linux clients need to read and write the same files through a filesystem path?** If yes, EFS may fit.
+
+EFS is usually not the best choice for every storage need:
+
+- For a disk attached to one EC2 instance, consider **EBS**.
+- For objects accessed through an API or URL rather than as shared files, consider **S3**.
+- For Windows servers that need native SMB shares, consider **Amazon FSx for Windows File Server**; EFS is typically mounted by Linux clients over NFS.
+- If a workload is sensitive to network-filesystem latency or has demanding performance needs, verify EFS performance and cost against the workload before choosing it.
+
 ## Main use cases
 
 - **Shared application storage:** Store application content, configuration, or data that multiple EC2 instances must read and update.
