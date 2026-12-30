@@ -20,6 +20,7 @@ EC2 provides flexible compute capacity without purchasing and maintaining physic
 - An EC2 instance runs in one Availability Zone.
 - Instance type determines the available compute, memory, storage, and network characteristics.
 - EBS volumes are block storage resources attached to instances; EBS snapshots provide point-in-time backups.
+- Amazon EFS provides shared, elastic file storage that multiple Linux instances can mount across Availability Zones.
 - For EBS snapshot copying, recovery, and deletion protection, see [EBS snapshots and the Snapshot Recycle Bin](ebs-snapshots.md).
 
 ## Further reading
