@@ -12,6 +12,19 @@ EFS provides a shared file repository that does not require applications to copy
 
 It is designed for workloads that need concurrent access, consistent shared state, and a POSIX-style filesystem.
 
+## When EFS is a good fit
+
+Choose EFS when your application needs a shared folder that multiple Linux-based servers or containers can use at the same time, especially when those clients run in different Availability Zones or scale up and down. It is a good fit when the application expects ordinary files and directories, needs shared updates to be visible to other clients, and you want storage capacity to grow without sizing a disk in advance.
+
+For example, use EFS for user-uploaded files shared by a fleet of web servers, shared application content, or a common dataset used by several compute nodes. A useful question is: **Do multiple Linux clients need to read and write the same files through a filesystem path?** If yes, EFS may fit.
+
+EFS is usually not the best choice for every storage need:
+
+- For a disk attached to one EC2 instance, consider **EBS**.
+- For objects accessed through an API or URL rather than as shared files, consider **S3**.
+- For Windows servers that need native SMB shares, consider **Amazon FSx for Windows File Server**; EFS is typically mounted by Linux clients over NFS.
+- If a workload is sensitive to network-filesystem latency or has demanding performance needs, verify EFS performance and cost against the workload before choosing it.
+
 ## Main use cases
 
 - **Shared application storage:** Store application content, configuration, or data that multiple EC2 instances must read and update.
@@ -27,6 +40,40 @@ It is designed for workloads that need concurrent access, consistent shared stat
 - A CI/CD fleet mounts EFS so build agents can access common tools and share build artifacts.
 - Containers in ECS or EKS use an EFS access point to read and write application data while maintaining access isolation.
 - A university or research organization uses EFS to provide shared datasets to a group of EC2-based analysis servers.
+
+## How to picture it
+
+If you know Windows file sharing, think of EFS as a managed shared network drive for Linux servers:
+
+```mermaid
+flowchart LR
+    subgraph VPC["Your AWS VPC"]
+        subgraph AZA["Availability Zone A"]
+            AppA["EC2 app server"]
+            MTA["EFS mount target"]
+            AppA -->|"NFS over TCP 2049"| MTA
+        end
+        subgraph AZB["Availability Zone B"]
+            AppB["EC2 app server"]
+            MTB["EFS mount target"]
+            AppB -->|"NFS over TCP 2049"| MTB
+        end
+    end
+    EFS[("Regional EFS file system<br/>shared folders and files")]
+    MTA --- EFS
+    MTB --- EFS
+```
+
+Both servers mount the same EFS file system, so a file created or changed by one can be accessed by the other. EFS mount targets are the network entry points in your VPC; security groups control which clients can connect. The file system is regional, while mount targets are placed in the Availability Zones where clients run.
+
+| Windows file-sharing idea | EFS equivalent |
+| --- | --- |
+| Shared folder on a file server | EFS file system and its directories |
+| PCs opening the same shared files | EC2 instances or containers mounting EFS |
+| Network path to the file server | NFS connection to an EFS mount target |
+| Share/network access rules | VPC routing and security groups, usually allowing NFS on TCP 2049 |
+
+The main difference is that EFS is a managed AWS service, not a Windows server or SMB share. Linux clients typically mount it as a directory using NFS. Clients must have network connectivity to the mount target, and file permissions still control what they can read or change. It is not automatically reachable from every machine on the internet or from a home network.
 
 Example mount flow:
 
