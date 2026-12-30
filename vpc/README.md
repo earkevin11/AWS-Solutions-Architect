@@ -58,6 +58,16 @@ flowchart TB
     Priv2 --- RTPriv
 ```
 
+### How to read the diagram
+
+- The `10.0.0.0/16` VPC is the isolated network boundary. It contains resources distributed across two Availability Zones for resilience.
+- Public subnets in each Availability Zone provide Internet-facing entry points. The Internet Gateway connects these subnets to the Internet, and public route tables send Internet-bound traffic through it.
+- Private subnets contain application instances and databases that are not directly accessible from the Internet. Their private IP addresses keep them inside the VPC network.
+- Application Load Balancers in the public subnets receive client requests and distribute them to application instances in the private subnets.
+- The NAT Gateway in the public subnet allows resources in private subnets to initiate outbound Internet connections, such as software updates, while blocking unsolicited inbound Internet traffic.
+- The primary database replicates to a standby database in the second Availability Zone. This illustrates how data and application tiers can remain available across AZs.
+- Route tables control traffic direction: public subnets route `0.0.0.0/0` to the Internet Gateway, while private subnets route `0.0.0.0/0` to the NAT Gateway.
+
 ## Why it matters
 
 VPC networking determines how workloads communicate with each other, the internet, on-premises networks, and other VPCs. Subnet placement and traffic controls are central to designing secure, resilient architectures.
