@@ -68,6 +68,23 @@ flowchart TB
 - The primary database replicates to a standby database in the second Availability Zone. This illustrates how data and application tiers can remain available across AZs.
 - Route tables control traffic direction: public subnets route `0.0.0.0/0` to the Internet Gateway, while private subnets route `0.0.0.0/0` to the NAT Gateway.
 
+## Example: a customer visits an online store
+
+Imagine a customer opens `https://shop.example.com` to view a product. The store uses an internet-facing Application Load Balancer (ALB), application instances in private subnets, and a database with a primary and standby in separate Availability Zones.
+
+### Incoming request
+
+1. The customer's browser looks up `shop.example.com`. DNS returns the ALB's public endpoint.
+2. The browser sends an HTTPS request to the ALB. The Internet Gateway connects the VPC to the Internet, and the public subnet's route table has a route to the Internet Gateway. The ALB accepts HTTPS traffic on port 443; in this example, it terminates TLS.
+3. The ALB selects a healthy application instance and forwards the request over the VPC network to its private IP address. The ALB's security group allows this connection, and the application instance's security group allows traffic from the ALB's security group.
+4. The application processes the request. If it needs product or order data, it connects to the database over the VPC network. The database's security group allows connections from the application tier, not directly from the Internet.
+
+### Response and outbound connections
+
+The database responds to the application if queried; the application then responds to the ALB, which returns the response through the Internet Gateway to the customer's browser. This return traffic is part of connections initiated through the ALB and does not pass through the NAT Gateway. The NAT Gateway is used when a private-subnet resource initiates an Internet connection, such as downloading software updates; it does not allow unsolicited Internet connections into the private subnet.
+
+The database standby in the second Availability Zone represents a high-availability design; the specific replication and failover behavior depends on the database service and configuration. For production, placing a NAT Gateway in each AZ can also avoid private-subnet traffic depending on a NAT Gateway in another AZ.
+
 ## Why it matters
 
 VPC networking determines how workloads communicate with each other, the internet, on-premises networks, and other VPCs. Subnet placement and traffic controls are central to designing secure, resilient architectures.
