@@ -1,5 +1,14 @@
 # Amazon Elastic Compute Cloud (EC2)
 
+## On this page
+
+- [What it is](#what-it-is)
+- [Why it matters](#why-it-matters)
+- [Main use cases](#main-use-cases)
+- [How EC2 and EBS work together](#how-ec2-and-ebs-work-together)
+- [Key takeaways](#key-takeaways)
+- [Further reading](#further-reading)
+
 ## What it is
 
 Amazon EC2 provides resizable virtual server instances in AWS. You choose instance types, operating system images, storage, and networking to fit a workload.
@@ -13,26 +22,28 @@ EC2 provides flexible compute capacity without purchasing and maintaining physic
 - Run web applications, APIs, and application servers.
 - Host batch jobs, development environments, and custom software.
 - Scale fleets of instances to meet changing demand.
-- Attach persistent block storage using Amazon EBS.
+- Store operating systems and application data on storage attached to an instance.
 
-## Amazon EBS as an external hard drive
+## How EC2 and EBS work together
 
-An Amazon EBS volume acts much like an external hard drive in the cloud: specifically, it is a raw, unformatted block storage device that you can attach to and detach from an EC2 virtual machine.
+EC2 is the virtual server that provides compute, memory, and networking. Amazon EBS (Elastic Block Store) provides block storage volumes that you attach to an EC2 instance, much like connecting a hard drive to a computer. The instance runs your software; the volume stores its operating system or data.
 
-How it is similar to an external hard drive:
+EBS is a separate AWS resource with its own lifecycle. An EBS volume can remain after an instance stops, and it can be detached and attached to another instance in the same Availability Zone. Whether a volume is deleted when an instance is terminated depends on its delete-on-termination setting.
 
-- **Independent lifecycle:** Just like unplugging a USB drive from a broken laptop keeps the files safe, data on an EBS volume persists even if the attached EC2 instance stops, restarts, or suffers a hardware failure.
-- **Portable between servers:** You can detach an EBS volume from one EC2 instance and attach it to another instance in the same Availability Zone to move data or recover files.
-- **One-to-one connection:** By default, an EBS volume attaches to a single EC2 instance at a time, much like a physical external drive plugs into one computer. AWS also offers a specialized Multi-Attach feature for certain SSD volume types.
-- **Requires formatting:** Brand-new data volumes arrive as raw block devices that you must format with a file system, such as ext4 or NTFS, and mount before storing files.
+### What an EBS volume is
+
+An EBS volume is a raw block storage device. Before using a new data volume to store files, format it with a file system (such as ext4 or NTFS) and mount it on the instance.
+
+- By default, a volume is attached to one EC2 instance at a time. Multi-Attach is available for certain volume types.
+- An EBS volume and the EC2 instance it attaches to must be in the same Availability Zone.
+- EBS snapshots provide point-in-time backups of volumes. See [EBS snapshots and the Snapshot Recycle Bin](ebs-snapshots.md) for copying, recovery, and deletion protection.
 
 ## Key takeaways
 
 - An EC2 instance runs in one Availability Zone.
 - Instance type determines the available compute, memory, storage, and network characteristics.
-- EBS volumes are block storage resources attached to instances; EBS snapshots provide point-in-time backups.
+- EC2 provides compute; EBS provides attachable block storage. They are separate resources with related but distinct lifecycles.
 - Amazon EFS provides shared, elastic file storage that multiple Linux instances can mount across Availability Zones.
-- For EBS snapshot copying, recovery, and deletion protection, see [EBS snapshots and the Snapshot Recycle Bin](ebs-snapshots.md).
 
 ## Further reading
 
